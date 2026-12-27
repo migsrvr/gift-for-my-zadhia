@@ -1,0 +1,65 @@
+@import "tailwindcss";
+@import "./style.css" layer(components);
+
+@theme {
+  --color-pink: #F7B5CD;
+  --color-deep: #F0A3C0;
+  --color-wine: #DD82A8;
+  --color-rose: #F8C0D4;
+  --color-soft: #FBD5E1;
+  --color-paper: #FDEAF0;
+  --color-cream: #FFF7F0;
+  --color-ink: #560B28;
+  --color-rasp: #9E1B46;
+  --font-display: "Quintessential", Gabriola, "Segoe Script", cursive;
+}
+
+/* A few additions that sit above both Tailwind and the original stylesheet. */
+.star-yes {
+  display: flex;
+  width: calc(var(--u) * 251);
+  min-height: calc(var(--u) * 56);
+  margin: calc(var(--u) * 20) auto 0;
+  padding: 0;
+  border-radius: 99px;
+  font-family: inherit;
+  font-size: calc(var(--u) * 23);
+  box-shadow: 0 calc(var(--u) * 4) 0 var(--shade);
+  transition: scale 0.5s var(--ios);
+  cursor: pointer;
+}
+.star-yes:active {
+  scale: 0.95;
+}
+.feel-line .word {
+  display: inline-block;
+  white-space: pre;
+}
+
+/* The start headline is split into letters by GSAP; keep it as its own
+   centered block regardless of utility ordering. */
+#start .ask > h1.split-parent {
+  display: block;
+  width: 100%;
+}
+
+/* React Bits' SpotlightCard paints a soft cream glow behind the envelope
+   art on the choose screen. Neutralize its card chrome so it is only a
+   light overlay. */
+.mini > .mini-glow {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 0;
+  border-radius: inherit;
+  background: transparent;
+  box-shadow: none;
+  pointer-events: none;
+}
+.mini > svg.f,
+.mini > .seal,
+.mini > .shyl,
+.mini > .bowrow,
+.mini > .t {
+  z-index: 2;
+}

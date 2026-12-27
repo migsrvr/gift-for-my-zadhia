@@ -6,7 +6,7 @@ A private website for her: a question, the story of the two of you, four envelop
 
 1. Open a terminal in this folder (`NewYearGift`) and start `opencode`. It reads `AGENTS.md` by itself, which holds the rules for this project.
 2. Write your information in `DETAILS.md`. This is the only file you need to fill in. You never need to write JSON or code.
-3. Put any photos of your meets in `website/photos`.
+3. Put any photos of your meets in `website/public/photos`.
 4. Send opencode this message:
 
 > Read AGENTS.md and README.md. Then use only @DETAILS.md to replace all the placeholders in website/letters.js. Copy my words exactly and don't make anything up. When you're done, check the site and list what is still blank.
@@ -17,23 +17,36 @@ opencode sends what it reads to the AI provider you choose, and that includes yo
 
 ## See the site
 
-Open `website/index.html` in your browser. Or run this in this folder, then go to http://localhost:8123
+The site is built with Vite and React. That needs Node.js, installed once. In this folder:
 
 ```powershell
-python -m http.server 8123 --bind 127.0.0.1 --directory website
+cd website
+npm install
+npm run dev
 ```
 
-Refresh the page after every change.
+Then open the address it prints, usually http://localhost:5173. Leave it running while you work; edits to `letters.js`, `photos` or the code show up when you refresh.
+
+To check the finished site and make the folder you would publish:
+
+```powershell
+npm run build
+npm run preview
+```
+
+`npm run build` writes the whole site to `website/dist`. `npm run preview` serves that built copy at http://localhost:4173 so you can test it. Run `npm run build` again after any change to `letters.js` or the photos.
 
 The site remembers what has been read on each device. To start fresh, open the browser console (F12) on the page, run `localStorage.removeItem('read')`, then refresh.
 
 ## What she sees
 
 1. **Start:** "Are u happy with me?" The No button slides away. Yes continues.
-2. **Our story so far:** 10 pages she taps through. It plays the first time, and she can watch it again from the envelopes page.
-3. **Choose an envelope:** the four letters.
-4. **There's one more:** a surprise note that appears after all four letters are read.
-5. **Photobooth:** five frames, six filters, retakes, stickers, and saving the strip.
+2. **Our story so far:** the story pages, tapped through (arrow keys and space work too). It plays the first time. Reaching the last page is what unlocks the envelopes. If she leaves before the last page, nothing unlocks yet, and the next Yes takes her back to the story.
+3. **Choose an envelope:** the four letters: Why I love you, What drew me to you, How you make me feel, The parts you're shy about. Each one opens out of its own envelope. A letter counts as read at its end: Why and Shy after scrolling to the bottom (or pressing Done), Drew after the last card is flipped, Feel after the last line. Here she can also "Watch our story again", and "Read the last note again" once she has seen it.
+4. **There's one more:** after all four letters are read, the next time she leaves a letter the site takes her to the surprise last note instead of the envelopes. The note counts as read as its envelope opens, and from then on it stays available from the envelopes page.
+5. **Photobooth:** opens from the envelopes page (and from the last note) only after the story, all four letters and the last note are read. Five frames, six filters, retakes (a whole strip or one photo at a time), stickers, and saving the strip.
+
+All of this is remembered in the browser with the `read` key, so a refresh does not lock anything again.
 
 ## Files
 
@@ -41,32 +54,41 @@ The site remembers what has been read on each device. To start fresh, open the b
 |---|---|
 | `DETAILS.md` | Your information. The only source for the personal words |
 | `AGENTS.md` | Rules for opencode, and where each answer goes |
-| `website/letters.js` | The words the site shows, filled in from `DETAILS.md` |
-| `website/index.html` | All the screens and the fixed button text |
-| `website/style.css` | Colors, sizes and layout. The main colors are at the top |
-| `website/app.js` | Start, envelopes, letters, last note and the shared motion |
-| `website/story.js` | "Our story so far" |
-| `website/booth.js` | The photobooth |
-| `website/booth-art.js` | The photobooth pictures, stored as text so saving works. Don't edit by hand |
-| `website/assets` | Lily, envelope and bunny pictures |
-| `website/photos` | Your photos for the two meet pages |
+| `website/letters.js` | The words the site shows, filled in from `DETAILS.md`. The only content file to edit |
+| `website/index.html` | Page shell: title, fonts and favicon |
+| `website/src/main.jsx` | Starts the app |
+| `website/src/App.jsx` | Which screen is showing, the gating rules, close button and back button |
+| `website/src/screens/Start.jsx` | Start screen with Yes and No |
+| `website/src/screens/Story.jsx` | "Our story so far" |
+| `website/src/screens/EnvelopeList.jsx` | The envelopes page |
+| `website/src/screens/Letters.jsx` | Why I love you, What drew me to you, How you make me feel, The parts you're shy about, and the last note |
+| `website/src/screens/Booth.jsx` | The photobooth screens and camera |
+| `website/src/booth/engine.js` | Photobooth drawing, frames, filters, capture and strip |
+| `website/src/lib/` | Shared motion, lily bloom, envelope opening, card flip growth and dates |
+| `website/src/components/` | Reusable pieces: lily, envelope parts and animated text/card effects |
+| `website/src/styles/style.css` | Colors, sizes and layout. The main colors are at the top |
+| `website/src/styles/index.css` | Tailwind entry and small additions to the original styles |
+| `website/public/booth-art.js` | The photobooth pictures, stored as text so saving works. Don't edit by hand |
+| `website/public/assets` | Lily, envelope and bunny pictures |
+| `website/public/photos` | Your photos for the two meet pages |
+| `website/dist` | The built site made by `npm run build`. This is the folder to publish |
 | `lily-assets`, `love-letter-*` | Original lily photos and old designs. The site doesn't use them |
 
-There is nothing to install or build. The scripts load in this order: `letters.js`, `app.js`, `booth.js`, `story.js`.
+Inside the site, files in `website/public` are used as `assets/...`, `photos/...` and `booth-art.js`, the same as before.
 
 The [Figma file](https://www.figma.com/design/5CWIr225qr1b76ccuJ5Phh) is the original design. The website is newer: it has the story, square photobooth photos and the new frame layout.
 
 ## Good to know
 
-- Her photobooth pictures are never uploaded.
+- Her photobooth pictures are never uploaded. Everything stays in her browser on her device.
 - The lettering and the face tracking load from the internet. Without face tracking, the lily crown and bunny ears stay in the middle.
 - On a phone, the camera only works when the site is online with `https`.
-- Her photo is inside `booth-art.js` as the sample in the frames, so keep the site private.
+- Her photo is inside `website/public/booth-art.js` as the sample in the frames, and the letters are inside `website/letters.js` and the built `website/dist`. Keep all of them private. Publish only `website/dist`, never `DETAILS.md`, `docs` or the rest of the source folder.
 
 ## Still to do
 
 - [ ] Fill in `DETAILS.md` and replace the placeholders
 - [ ] Test the camera with a real person
-- [ ] Put the `website` folder online with https and a real password
+- [ ] Run `npm run build` and put the `website/dist` folder online with https and a real password
 - [ ] Test everything on a real phone, including Safari if she uses an iPhone
 - [ ] Optional: add a song
