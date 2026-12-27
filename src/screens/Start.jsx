@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from 'react';
 import Lily from '../components/Lily.jsx';
 import SplitText from '../components/SplitText.jsx';
+import StarButton from '../components/StarButton.jsx';
 import { useSite } from '../site.js';
 import { move, free, SMOOTH } from '../lib/waapi.js';
 import { bloomLily } from '../lib/lily.js';
@@ -17,7 +18,7 @@ export default function Start() {
   useLayoutEffect(() => {
     const section = sectionRef.current;
     // The heading is revealed by SplitText; the two answers rise right away.
-    [...section.querySelectorAll('.ask > .btn, .ask > .no')].forEach((n, i) => {
+    [...section.querySelectorAll('.ask > .star-wrap, .ask > .no')].forEach((n, i) => {
       free(
         move(
           n,
@@ -153,9 +154,9 @@ export default function Start() {
           trigger="load"
           staggerFrom="start"
         />
-        <button className="btn" id="yes" onClick={() => site.yes()}>
+        <StarButton className="btn" id="yes" onClick={() => site.yes()}>
           Yes
-        </button>
+        </StarButton>
         <button className="no" id="no" ref={noRef} onClick={handleNo}>
           No
         </button>

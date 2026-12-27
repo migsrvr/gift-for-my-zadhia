@@ -9,6 +9,7 @@ import {
 } from 'react';
 import Lily from '../components/Lily.jsx';
 import CountUp from '../components/CountUp.jsx';
+import StarButton from '../components/StarButton.jsx';
 import { useSite } from '../site.js';
 import { move, free, drop, BOUNCY, calm } from '../lib/waapi.js';
 import { scallop } from '../lib/envelopes.js';
@@ -19,15 +20,29 @@ const slides = L.story || [];
 const COLORS = ['#F7B5CD', '#F0A3C0', '#FBD5E1', '#DD82A8', '#F8C0D4', '#F0A3C0', '#FBD5E1', '#DD82A8', '#F7B5CD'];
 const SHAPES = ['#FBD5E1', '#F7BDD2', '#F7B5CD', '#E79ABB', '#FBDCE6', '#F7BDD2', '#F7B5CD', '#E79ABB', '#FBD5E1'];
 
-function PhotoWindow({ photo, label }) {
-  const [failed, setFailed] = useState(!photo);
+function MeetCard({ photo, place, label, tone }) {
+  const [keep, setKeep] = useState(!photo);
+  const showPhoto = !keep && photo;
   return (
-    <div className="st-window">
-      {failed ? (
-        <Lily autoBloom bloomDelay={500} bloomPace={0.95} />
-      ) : (
-        <img src={`photos/${photo}`} alt={label || ''} onError={() => setFailed(true)} />
-      )}
+    <div className={`st-card ${tone}${showPhoto ? ' has-photo' : ' keepsake'}`}>
+      <div className="st-window">
+        {showPhoto ? (
+          <img src={`photos/${photo}`} alt={place || label || ''} onError={() => setKeep(true)} />
+        ) : (
+          <>
+            <svg className="meet-medallion" viewBox="0 0 100 100" aria-hidden="true">
+              <path d={scallop} fill="#FFF7F0" />
+            </svg>
+            <Lily className="meet-lily" autoBloom bloomDelay={520} bloomPace={0.95} swayOnBloom />
+          </>
+        )}
+      </div>
+      <div className="meet-foot">
+        {place ? <p className="meet-place">{place}</p> : <span className="meet-place" />}
+        <span className="meet-stamp" aria-hidden="true">
+          <img src="assets/env/stamp.webp" alt="" draggable={false} />
+        </span>
+      </div>
     </div>
   );
 }
@@ -132,7 +147,8 @@ function PageBody({ index }) {
       );
     case 'count':
       return <CountBody s={s} n={daysSince(s.date)} />;
-    case 'meet':
+    case 'meet': {
+      const meetNo = slides.slice(0, index).filter(x => x.type === 'meet').length;
       return (
         <>
           <Rise as="p" className="st-label">
@@ -141,10 +157,12 @@ function PageBody({ index }) {
           <Rise as="h2" className="st-big">
             {nice(s.date)}
           </Rise>
-          <div className="st-photo">
-            <PhotoWindow photo={s.photo} label={s.label} />
-            <p>{s.place}</p>
-          </div>
+          <MeetCard
+            photo={s.photo}
+            place={s.place}
+            label={s.label}
+            tone={meetNo % 2 === 0 ? 'one' : 'two'}
+          />
           {s.note ? (
             <Rise as="p" className="st-note">
               {s.note}
@@ -152,6 +170,7 @@ function PageBody({ index }) {
           ) : null}
         </>
       );
+    }
     case 'top':
       return (
         <>
@@ -237,7 +256,7 @@ function PageBody({ index }) {
                 ))}
             </dl>
           </div>
-          <button
+          <StarButton
             className="btn rise"
             onClick={e => {
               e.stopPropagation();
@@ -245,7 +264,7 @@ function PageBody({ index }) {
             }}
           >
             Open your envelopes
-          </button>
+          </StarButton>
         </>
       );
     default:
@@ -312,7 +331,7 @@ function StoryPage({ index, first, pageRef }) {
         break;
       }
       case 'meet': {
-        const f = page.querySelector('.st-photo');
+        const f = page.querySelector('.st-card');
         if (f) {
           free(
             move(

@@ -9,6 +9,8 @@ import {
 import { flushSync } from 'react-dom';
 import BlurText from '../components/BlurText.jsx';
 import Lily from '../components/Lily.jsx';
+import StarButton from '../components/StarButton.jsx';
+import TextType from '../components/TextType.jsx';
 import { useSite } from '../site.js';
 import {
   move,
@@ -541,6 +543,76 @@ export function Shy() {
 }
 
 /* ---------- One last note ---------- */
+function LastNote({ site }) {
+  const [typed, setTyped] = useState(false);
+  const restRef = useRef(null);
+
+  // Typing finished: the sign-off and buttons rise in, in order.
+  useLayoutEffect(() => {
+    if (!typed || !restRef.current) return;
+    [...restRef.current.children].forEach((n, i) => {
+      free(
+        move(
+          n,
+          [
+            { opacity: 0, transform: 'translateY(20px)' },
+            { opacity: 1, transform: 'none' },
+          ],
+          [0.8, 1],
+          i * 110,
+        ),
+      );
+    });
+  }, [typed]);
+
+  return (
+    <>
+      <div className="last-msg-box">
+        <p className="last-msg last-msg-ghost" aria-hidden="true">
+          {L.last.message}
+        </p>
+        <TextType
+          as="p"
+          text={L.last.message}
+          className="last-msg last-msg-type"
+          variableSpeed={{ min: 22, max: 42 }}
+          initialDelay={900}
+          loop={false}
+          showCursor
+          hideCursorOnComplete
+          cursorCharacter="|"
+          cursorClassName="last-caret"
+          onComplete={() => setTyped(true)}
+        />
+      </div>
+      <div
+        className={`last-rest${typed ? ' is-in' : ''}`}
+        ref={restRef}
+        aria-hidden={typed ? undefined : true}
+        inert={!typed}
+      >
+        <p className="last-sign" id="lastSign">
+          {L.last.closing}
+          <br />
+          {L.yourName}
+        </p>
+        {site.boothReady && (
+          <StarButton
+            className="btn"
+            wrapClassName="open-booth"
+            onClick={ev => site.openBooth(ev.currentTarget)}
+          >
+            Open the photobooth
+          </StarButton>
+        )}
+        <button className="btn line done" onClick={site.done}>
+          Back to all envelopes
+        </button>
+      </div>
+    </>
+  );
+}
+
 export function Last() {
   const site = useSite();
   return (
@@ -550,22 +622,7 @@ export function Last() {
         <div id="lastLily" key={site.visit.last}>
           <Lily />
         </div>
-        <p className="last-msg" id="lastMsg">
-          {L.last.message}
-        </p>
-        <p className="last-sign" id="lastSign">
-          {L.last.closing}
-          <br />
-          {L.yourName}
-        </p>
-        {site.boothReady && (
-          <button className="btn open-booth" onClick={ev => site.openBooth(ev.currentTarget)}>
-            Open the photobooth
-          </button>
-        )}
-        <button className="btn line done" onClick={site.done}>
-          Back to all envelopes
-        </button>
+        {site.visit.last > 0 && <LastNote key={site.visit.last} site={site} />}
       </div>
     </section>
   );

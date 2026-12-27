@@ -18,7 +18,8 @@ window.LETTERS = {
   //      into "March 14, 2026" and counts the days for you.
   //    - from: "me" is your message, from: "her" is hers.
   //    - To use a real photo of a meet, put it in the "photos" folder and write its
-  //      file name, like photo: "first-meet.jpg". Leave it "" to show a lily.
+  //      file name, like photo: "first-meet.jpg". Leave it "" to show the keepsake
+  //      lily card instead.
   //    - Delete any page you don't want, from its { to its }, including the comma.
   story: [
     { type: "intro", title: "Our story so far", note: "Tap to start" },

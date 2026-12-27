@@ -135,21 +135,22 @@ export function grow(k, r) {
         if (lily.isConnected) lily.classList.add('sway');
       });
     }
-    scr.querySelectorAll('.last-msg, .last-sign, .btn').forEach((n, i) => {
+    const msg = scr.querySelector('.last-msg-box');
+    if (msg) {
       work.push(
         free(
           move(
-            n,
+            msg,
             [
               { opacity: 0, transform: 'translateY(24px)' },
               { opacity: 1, transform: 'none' },
             ],
             [0.8, 1],
-            900 + i * 220,
+            900,
           ),
         ),
       );
-    });
+    }
   }
 
   return Promise.all(work).then(() => undefined, () => undefined);

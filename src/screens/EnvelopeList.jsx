@@ -1,8 +1,9 @@
 import { useLayoutEffect, useRef } from 'react';
 import { useSite } from '../site.js';
 import { ENV, LETTER_KEYS } from '../lib/envelopes.js';
-import { FlapSvg, Seal, Bow } from '../components/EnvelopeBits.jsx';
 import SpotlightCard from '../components/SpotlightCard.jsx';
+import GradientText from '../components/GradientText.jsx';
+import StarButton from '../components/StarButton.jsx';
 import { move, free } from '../lib/waapi.js';
 
 const L = window.LETTERS;
@@ -36,8 +37,18 @@ export default function EnvelopeList() {
     <section className="screen scroll" id="list" aria-label="Choose an envelope" hidden>
       <div className="bg" />
       <div className="list-in">
-        <h1>
-          For <span id="herName">{L.herName}</span>
+        <h1 className="list-title">
+          <GradientText
+            colors={['#560B28', '#9E1B46', '#7A1437', '#B63A67', '#560B28']}
+            animationSpeed={6}
+            variant="linear"
+            angle={90}
+            scale={2.4}
+            yoyo
+            className="list-name"
+          >
+            For <span id="herName">{L.herName}</span>
+          </GradientText>
         </h1>
         <div id="envs" ref={boxRef}>
           {storyDone &&
@@ -48,18 +59,9 @@ export default function EnvelopeList() {
                   key={k}
                   className="mini"
                   data-k={k}
-                  style={{ '--c': e.c }}
                   onClick={ev => site.openScene(k, ev.currentTarget)}
                 >
-                  <FlapSvg env={e} h={62} />
-                  {e.seal ? (
-                    <Seal name={e.seal} />
-                  ) : (
-                    <>
-                      <img className="shyl" src="assets/shy-lily.webp" alt="" draggable={false} />
-                      <Bow />
-                    </>
-                  )}
+                  <img className="mini-art" src={`assets/env/mini-${k}.webp`} alt="" draggable={false} />
                   <SpotlightCard
                     className="mini-glow"
                     theme="light"
@@ -76,9 +78,13 @@ export default function EnvelopeList() {
             })}
         </div>
         {storyDone && boothReady && (
-          <button className="btn open-booth" onClick={ev => site.openBooth(ev.currentTarget)}>
+          <StarButton
+            className="btn"
+            wrapClassName="open-booth"
+            onClick={ev => site.openBooth(ev.currentTarget)}
+          >
             Open the photobooth
-          </button>
+          </StarButton>
         )}
         {storyDone && (L.story || []).length > 0 && (
           <button className="link" id="storyAgain" onClick={() => site.openStory()}>

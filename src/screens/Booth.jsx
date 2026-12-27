@@ -8,6 +8,7 @@ import {
   useState,
 } from 'react';
 import { flushSync } from 'react-dom';
+import StarButton from '../components/StarButton.jsx';
 import { useSite } from '../site.js';
 import {
   art,
@@ -1017,9 +1018,9 @@ const Booth = forwardRef(function Booth(_, ref) {
         <p className="save-note" id="saveNote" aria-live="polite">
           {saveNote}
         </p>
-        <button className="btn" id="saveIt" onClick={saveIt}>
+        <StarButton className="btn" id="saveIt" onClick={saveIt}>
           Save to my phone
-        </button>
+        </StarButton>
         <button className="btn line" id="again4" onClick={again4}>
           Retake all photos
         </button>

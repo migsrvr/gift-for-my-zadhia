@@ -10,7 +10,7 @@ import { ENV, LETTER_KEYS } from './lib/envelopes.js';
 import { move, free, cleanScreen, SMOOTH } from './lib/waapi.js';
 import { bloomLily } from './lib/lily.js';
 import { grow } from './lib/grow.js';
-import { buildScene, introScene, unsealScene } from './lib/scene.js';
+import { buildScene, introScene, unsealScene, warmEnvelopes } from './lib/scene.js';
 
 const SCREENS = ['start', 'list', 'scene', 'why', 'drew', 'feel', 'shy', 'last', 'booth', 'cam', 'strip', 'save', 'camoff', 'story'];
 const slides = window.LETTERS?.story || [];
@@ -255,13 +255,10 @@ export default function App() {
   // Warm the artwork that arrives later in the flow.
   useLayoutEffect(() => {
     [
-      'flap-main',
-      'flap-side',
-      'flap-garden',
-      'seal-main',
-      'seal-side',
-      'seal-garden',
-      'shy-lily',
+      'env/mini-why',
+      'env/mini-drew',
+      'env/mini-feel',
+      'env/mini-shy',
       'bud',
       'petal',
       'bunny',
@@ -272,6 +269,7 @@ export default function App() {
       const i = new Image();
       i.src = `assets/${n}.webp`;
     });
+    warmEnvelopes();
   }, []);
 
   const lettersRead = LETTER_KEYS.every(k => read[k]);

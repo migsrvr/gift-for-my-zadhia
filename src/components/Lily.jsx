@@ -1,5 +1,5 @@
 import { forwardRef, useImperativeHandle, useLayoutEffect, useMemo, useRef } from 'react';
-import { PETALS, petalAxis, petalStyle, closeLily, bloomLily } from '../lib/lily.js';
+import { PETALS, petalStyle, closeLily, bloomLily } from '../lib/lily.js';
 
 const Lily = forwardRef(function Lily(
   { autoBloom = false, bloomDelay = 250, bloomPace = 1.1, swayOnBloom = false, className = '', style },
@@ -10,8 +10,6 @@ const Lily = forwardRef(function Lily(
     () =>
       PETALS.map((p, i) => ({
         name: p[0],
-        order: p[3],
-        axis: petalAxis(p[2]),
         style: petalStyle(p),
         src: `assets/petal-${p[0]}.webp`,
         key: i,
@@ -28,7 +26,8 @@ const Lily = forwardRef(function Lily(
   useImperativeHandle(ref, () => apiRef.current, []);
 
   useLayoutEffect(() => {
-    closeLily(rootRef.current);
+    const root = rootRef.current;
+    closeLily(root);
     let alive = true;
     if (autoBloom) {
       bloomLily(rootRef.current, bloomDelay, bloomPace).then(() => {
@@ -37,6 +36,7 @@ const Lily = forwardRef(function Lily(
     }
     return () => {
       alive = false;
+      closeLily(root);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -48,8 +48,6 @@ const Lily = forwardRef(function Lily(
           <img
             key={p.key}
             data-name={p.name}
-            data-order={p.order}
-            data-axis={p.axis}
             src={p.src}
             alt=""
             draggable={false}

@@ -6,7 +6,7 @@ A private website for her: a question, the story of the two of you, four envelop
 
 1. Open a terminal in this folder (`NewYearGift`) and start `opencode`. It reads `AGENTS.md` by itself, which holds the rules for this project.
 2. Write your information in `DETAILS.md`. This is the only file you need to fill in. You never need to write JSON or code.
-3. Put any photos of your meets in `website/public/photos`.
+3. Optional: when you have photos of your meets, put them in `website/public/photos`. Until then, the meet pages show a keepsake lily postcard with the place written on it.
 4. Send opencode this message:
 
 > Read AGENTS.md and README.md. Then use only @DETAILS.md to replace all the placeholders in website/letters.js. Copy my words exactly and don't make anything up. When you're done, check the site and list what is still blank.
@@ -41,9 +41,9 @@ The site remembers what has been read on each device. To start fresh, open the b
 ## What she sees
 
 1. **Start:** "Are u happy with me?" The No button slides away. Yes continues.
-2. **Our story so far:** the story pages, tapped through (arrow keys and space work too). It plays the first time. Reaching the last page is what unlocks the envelopes. If she leaves before the last page, nothing unlocks yet, and the next Yes takes her back to the story.
+2. **Our story so far:** the story pages, tapped through (arrow keys and space work too). It plays the first time. Reaching the last page is what unlocks the envelopes. If she leaves before the last page, nothing unlocks yet, and the next Yes takes her back to the story. The two meet pages are keepsake postcards (paper, then soft pink) with a blooming lily, a small stamp and the place in script. A real photo added later fills the same card.
 3. **Choose an envelope:** the four letters: Why I love you, What drew me to you, How you make me feel, The parts you're shy about. Each one opens out of its own envelope. A letter counts as read at its end: Why and Shy after scrolling to the bottom (or pressing Done), Drew after the last card is flipped, Feel after the last line. Here she can also "Watch our story again", and "Read the last note again" once she has seen it.
-4. **There's one more:** after all four letters are read, the next time she leaves a letter the site takes her to the surprise last note instead of the envelopes. The note counts as read as its envelope opens, and from then on it stays available from the envelopes page.
+4. **There's one more:** after all four letters are read, the next time she leaves a letter the site takes her to the surprise last note instead of the envelopes. The note types itself out; its sign-off and buttons appear when it finishes. It counts as read as its envelope opens, and from then on it stays available from the envelopes page.
 5. **Photobooth:** opens from the envelopes page (and from the last note) only after the story, all four letters and the last note are read. Five frames, six filters, retakes (a whole strip or one photo at a time), stickers, and saving the strip.
 
 All of this is remembered in the browser with the `read` key, so a refresh does not lock anything again.
@@ -55,8 +55,8 @@ All of this is remembered in the browser with the `read` key, so a refresh does 
 | `DETAILS.md` | Your information. The only source for the personal words |
 | `AGENTS.md` | Rules for opencode, and where each answer goes |
 | `website/letters.js` | The words the site shows, filled in from `DETAILS.md`. The only content file to edit |
-| `website/index.html` | Page shell: title, fonts and favicon |
-| `website/src/main.jsx` | Starts the app |
+| `website/index.html` | Page shell: title and favicon |
+| `website/src/main.jsx` | Starts the app and loads the bundled fonts |
 | `website/src/App.jsx` | Which screen is showing, the gating rules, close button and back button |
 | `website/src/screens/Start.jsx` | Start screen with Yes and No |
 | `website/src/screens/Story.jsx` | "Our story so far" |
@@ -65,12 +65,13 @@ All of this is remembered in the browser with the `read` key, so a refresh does 
 | `website/src/screens/Booth.jsx` | The photobooth screens and camera |
 | `website/src/booth/engine.js` | Photobooth drawing, frames, filters, capture and strip |
 | `website/src/lib/` | Shared motion, lily bloom, envelope opening, card flip growth and dates |
-| `website/src/components/` | Reusable pieces: lily, envelope parts and animated text/card effects |
+| `website/src/components/` | Reusable pieces: lily, envelope parts and the React Bits effects (SplitText, BlurText, CountUp, SpotlightCard, StarBorder, ClickSpark, GradientText, TextType) |
 | `website/src/styles/style.css` | Colors, sizes and layout. The main colors are at the top |
 | `website/src/styles/index.css` | Tailwind entry and small additions to the original styles |
 | `website/public/booth-art.js` | The photobooth pictures, stored as text so saving works. Don't edit by hand |
 | `website/public/assets` | Lily, envelope and bunny pictures |
-| `website/public/photos` | Your photos for the two meet pages |
+| `website/public/assets/env` | Envelope paper, linings, wax seals, bows, lace, butterfly, flower and stamp |
+| `website/public/photos` | Optional photos for the two meet pages. Leave empty to keep the keepsake lily cards |
 | `website/dist` | The built site made by `npm run build`. This is the folder to publish |
 | `lily-assets`, `love-letter-*` | Original lily photos and old designs. The site doesn't use them |
 
@@ -81,7 +82,7 @@ The [Figma file](https://www.figma.com/design/5CWIr225qr1b76ccuJ5Phh) is the ori
 ## Good to know
 
 - Her photobooth pictures are never uploaded. Everything stays in her browser on her device.
-- The lettering and the face tracking load from the internet. Without face tracking, the lily crown and bunny ears stay in the middle.
+- The fonts are bundled with the site (Quintessential for titles and buttons, Lora for reading, Quicksand for small labels), so the lettering works offline and no font request goes to Google. The face tracking loads from the internet; without it, the lily crown and bunny ears stay in the middle.
 - On a phone, the camera only works when the site is online with `https`.
 - Her photo is inside `website/public/booth-art.js` as the sample in the frames, and the letters are inside `website/letters.js` and the built `website/dist`. Keep all of them private. Publish only `website/dist`, never `DETAILS.md`, `docs` or the rest of the source folder.
 

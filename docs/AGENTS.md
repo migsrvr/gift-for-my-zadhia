@@ -42,7 +42,7 @@ Format rules:
 
 - Dates are `"YYYY-MM-DD"`. The site writes them out and counts the days. The last story page reads the same dates, so don't enter them twice.
 - In `messages`, `Her:` becomes `from: "her"` and `Me:` becomes `from: "me"`. Keep the order.
-- `photo` is only the file name. Check that the file exists in `website/public/photos/`, with the same capital letters.
+- `photo` is optional. Leave it `""` to keep that meet page's keepsake lily card; this is the expected state until the user has real photos. When a file name is given, use only the file name and check that it exists in `website/public/photos/`, with the same capital letters.
 - Lists can be longer or shorter. If there are not exactly five similarities, change "Our top 5 similarities" to match.
 - A blank greeting or closing keeps the current one.
 - Escape quotes and backslashes in the text, and keep the file in UTF-8.
@@ -50,7 +50,7 @@ Format rules:
 ### After filling it in
 
 1. Run `node --check website/letters.js`.
-2. Search `letters.js` for `"[` and for empty `date` and `photo` values. Each one left must match a blank in `DETAILS.md`.
+2. Search `letters.js` for `"[` and for empty `date` and `photo` values. Each one left must match a blank in `DETAILS.md` (an empty `photo` is expected until there is a real photo).
 3. Compare `letters.js` with `DETAILS.md` line by line.
 4. From `website`, run `npm run dev` (or `npm run build` then `npm run preview`), open the site at phone size (375 x 812 and 360 x 640) and go through every story page and letter. Check that long text fits or scrolls, that reaching the last story page unlocks the envelopes, and that the photobooth opens after all four letters and the last note. Then run `npm run build` again so `website/dist` has the new words.
 5. Tell the user what was filled in and what is still blank.
@@ -65,11 +65,14 @@ Don't change these unless they ask.
 - "The parts you're shy about" stays calm, with no jokes or stickers. Avoid the word "flaws".
 - Red Skullpanda appears only in its own photobooth frame, filter and stickers. No added cherries.
 - Use the user's own bunny, glass heart and ribbon pictures. Red velvet is floating cake pieces, not frosting.
-- The motion is approved: smooth and iOS-like, with the lily bloom, envelope opening and card flip.
+- The motion is approved: smooth and iOS-like, with the lily bloom, envelope opening and card flip. The approved extras are React Bits StarBorder + ClickSpark on main buttons, GradientText on the "For [her name]" heading and TextType on the last note. Leave reduced-motion behavior working.
+- The two meet pages are keepsake postcards: paper for the first meet, soft pink for the second, with a blooming lily in a scalloped medallion, a small scalloped stamp and the place in script. If a real photo is provided later, it fills the same window; without one, keep the lily version.
+- The envelopes are embossed pink paper made from the user's own reference pictures, not flat shapes covered in lilies. Why I love you: heart wax seal, lily lining, lilies bloom behind it. What drew me to you: bow wax seal, butterflies. How you make me feel: lace and satin bow, velvet flowers, floating hearts. The parts you're shy about: satin ribbon only, kept calm. One last note: velvet flower. Their pictures are in `public/assets/env`, and `src/lib/envelopes.js` and `src/lib/scene.js` put them together.
+- Fonts are self-hosted through Fontsource: Quintessential for titles, buttons and display text, Lora for long-form reading and story notes, Quicksand for small UI text and labels. Don't add a Google Fonts link.
 - The order is fixed: the story unlocks the envelopes, and all four letters plus the last note unlock the photobooth.
 
 ## Privacy
 
 - `DETAILS.md`, the letters and the photos are private. Don't put them in web searches, public repositories, pastebins or outside services.
 - Don't put the site online without asking. It needs https and a real password. Publish only the built `website/dist` folder, never `DETAILS.md`, `docs` or the source folder. `dist` still holds the letters and the sample photo, so keep it private too.
-- Nothing in the site may upload photos or other personal data. Photobooth pictures stay in the browser. The only outside loads are the Google font and the MediaPipe face tracking script.
+- Nothing in the site may upload photos or other personal data. Photobooth pictures stay in the browser. Fonts are bundled with the site; the only outside load is the MediaPipe face tracking script.

@@ -1,56 +1,40 @@
-/* Envelope definitions and shared geometry. */
-export const FLAP = {
-  point: h => `M0 0L145 ${h - 4}Q151.500 ${h + 1} 158 ${h - 4}L303 0Z`,
-  square: h => `M0 0L38 ${h - 6}Q42 ${h} 49 ${h}H254Q261 ${h} 265 ${h - 6}L303 0Z`,
-  round: h => `M0 0C6 ${h * 0.62} 74 ${h} 151.500 ${h}S297 ${h * 0.62} 303 0Z`,
-  straight: h => `M0 0V${h - 3}Q0 ${h} 3 ${h}H300Q303 ${h} 303 ${h - 3}V0Z`,
-};
-
+/* The envelopes. Their paper, linings and small list pictures are in
+   public/assets/env (flap-, front-, lining- and mini-<name>.webp).
+   clasp: what holds it shut. show: what appears behind it as it opens. */
 export const ENV = {
   why: {
     title: 'Why I love you',
-    shape: 'point',
-    art: 'main',
-    c: '#F7B5CD',
-    in: '#E58BAF',
+    in: '#D9789F',
     l: '#FDEAF0',
-    seal: 'main',
+    clasp: 'heart',
+    show: 'lilies',
     peek: window.LETTERS?.why?.greeting || 'My love,',
   },
   drew: {
     title: 'What drew me to you',
-    shape: 'square',
-    art: 'side',
-    c: '#FBD5E1',
     in: '#EFA6C0',
     l: '#F7B5CD',
-    seal: 'side',
+    clasp: 'waxbow',
+    show: 'butterflies',
   },
   feel: {
     title: 'How you make me feel',
-    shape: 'round',
-    art: 'garden',
-    c: '#DD82A8',
     in: '#B95C85',
     l: '#DD82A8',
-    seal: 'garden',
+    clasp: 'lace',
+    show: 'hearts',
   },
   shy: {
     title: "The parts you're shy about",
-    shape: 'straight',
-    c: '#F8C0D4',
-    in: '#E497B4',
+    in: '#E9A9C0',
     l: '#FDEAF0',
-    plain: '#FBD5E1',
+    clasp: 'satin',
   },
   last: {
     title: 'One last note',
-    shape: 'point',
-    art: 'main',
-    c: '#DD82A8',
-    in: '#B95C85',
+    in: '#A94E78',
     l: '#F7B5CD',
-    seal: 'main',
+    clasp: 'flower',
   },
 };
 

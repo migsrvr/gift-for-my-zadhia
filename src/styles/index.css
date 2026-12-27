@@ -12,25 +12,104 @@
   --color-ink: #560B28;
   --color-rasp: #9E1B46;
   --font-display: "Quintessential", Gabriola, "Segoe Script", cursive;
+  --font-reading: "Lora Variable", Lora, Georgia, "Times New Roman", serif;
+  --font-ui: "Quicksand Variable", Quicksand, ui-rounded, "Segoe UI", system-ui, sans-serif;
 }
 
 /* A few additions that sit above both Tailwind and the original stylesheet. */
-.star-yes {
-  display: flex;
+
+/* Main buttons: React Bits StarBorder (star around the outline) wrapped in
+   ClickSpark (star-shaped taps). The wrapper keeps the original .btn size. */
+.star-wrap {
+  position: relative;
+  display: block;
   width: calc(var(--u) * 251);
+  height: auto;
+  margin: 0 auto;
+  flex: none;
+}
+.star-btn.btn {
+  display: flex;
+  width: 100%;
   min-height: calc(var(--u) * 56);
-  margin: calc(var(--u) * 20) auto 0;
-  padding: 0;
+  margin: 0;
+  padding: 0 calc(var(--u) * 20);
   border-radius: 99px;
-  font-family: inherit;
+  font-family: var(--font-display);
   font-size: calc(var(--u) * 23);
+  font-weight: 400;
+  line-height: 1.1;
+  color: var(--rasp);
   box-shadow: 0 calc(var(--u) * 4) 0 var(--shade);
-  transition: scale 0.5s var(--ios);
-  cursor: pointer;
+  transition: scale .5s var(--ios), opacity .3s;
 }
-.star-yes:active {
-  scale: 0.95;
+.star-btn.btn:active {
+  scale: .95;
 }
+.star-btn.btn:disabled {
+  opacity: .7;
+}
+.ask > .star-wrap {
+  margin-top: calc(var(--u) * 20);
+}
+#list .star-wrap.open-booth {
+  margin-top: calc(var(--u) * 6);
+}
+#last .star-wrap.open-booth {
+  margin-bottom: calc(var(--u) * 16);
+}
+.booth .star-btn.btn {
+  min-height: calc(var(--u) * 54);
+}
+.booth .star-wrap + .btn {
+  margin-top: calc(var(--u) * 13);
+}
+
+/* GradientText in the envelopes heading. */
+#list .list-title {
+  display: block;
+}
+#list .list-name {
+  display: inline-flex;
+}
+
+/* Last note: the typed line sits over an invisible full copy so the page
+   reserves its final height, and the sign-off waits for typing to finish. */
+.last-msg-box {
+  display: grid;
+  width: 100%;
+  margin: calc(var(--u) * 24) 0 calc(var(--u) * 26);
+}
+.last-msg-box > * {
+  grid-area: 1 / 1;
+}
+.last-msg-ghost {
+  visibility: hidden;
+  pointer-events: none;
+}
+.last-msg-type {
+  display: block;
+  width: 100%;
+  align-self: start;
+  text-align: center;
+}
+.last-caret {
+  color: var(--rasp);
+  opacity: .55;
+}
+.last-rest {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  visibility: hidden;
+  pointer-events: none;
+}
+.last-rest.is-in {
+  visibility: visible;
+  pointer-events: auto;
+}
+
 .feel-line .word {
   display: inline-block;
   white-space: pre;
@@ -56,10 +135,6 @@
   box-shadow: none;
   pointer-events: none;
 }
-.mini > svg.f,
-.mini > .seal,
-.mini > .shyl,
-.mini > .bowrow,
 .mini > .t {
   z-index: 2;
 }
