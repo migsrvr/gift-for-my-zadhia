@@ -36,12 +36,25 @@ import {
   move,
   free,
   drop,
-  wait,
-  SMOOTH,
   SNAPPY,
   BOUNCY,
   calm,
 } from '../lib/waapi.js';
+import {
+  killBoothMotion,
+  enterChooser,
+  swapFrame,
+  enterCam,
+  liveIn,
+  swapLook,
+  enterCount,
+  countPop,
+  enterCheck,
+  enterStrip,
+  enterSave,
+  popNote,
+  enterCamOff,
+} from '../lib/boothMotion.js';
 
 const CREAM = '#FFF7F0';
 const STICKER_SPOTS = [
@@ -107,13 +120,18 @@ const Booth = forwardRef(function Booth(_, ref) {
   const countRef = useRef(null);
   const checkBoxRef = useRef(null);
   const stripArtRef = useRef(null);
-  const stripRef = useRef(null);
   const stripHintRef = useRef(null);
   const stickersRef = useRef(null);
   const finalStripRef = useRef(null);
   const offTextRef = useRef(null);
   const startCamRef = useRef(null);
   const tryCamRef = useRef(null);
+  const boothScreenRef = useRef(null);
+  const stripScreenRef = useRef(null);
+  const stripBoxRef = useRef(null);
+  const saveScreenRef = useRef(null);
+  const saveNoteRef = useRef(null);
+  const camoffScreenRef = useRef(null);
   const chosenRef = useRef(null);
   const stkEls = useRef({});
   const fingersRef = useRef(new Map());
@@ -181,29 +199,15 @@ const Booth = forwardRef(function Booth(_, ref) {
     archRef.current?.style.setProperty('--card', f.card);
   }, [frameId, artLoaded]);
 
-  const pickFrame = it => {
+  const pickFrame = (it, btn) => {
     if (it.id === frameIdRef.current) return;
     setFrameId(it.id);
-    free(
-      move(
-        frameArtRef.current,
-        [
-          { transform: 'scale(.93) rotate(-1.5deg)', opacity: 0.3 },
-          { transform: 'none', opacity: 1 },
-        ],
-        [0.5, 0.7],
-      ),
-    );
-    free(
-      move(
-        frameNameRef.current,
-        [
-          { opacity: 0, transform: 'translateY(8px)' },
-          { opacity: 1, transform: 'none' },
-        ],
-        SMOOTH,
-      ),
-    );
+    swapFrame(boothScreenRef.current, {
+      canvas: frameArtRef.current,
+      name: frameNameRef.current,
+      btn,
+      arch: archRef.current,
+    });
   };
 
   /* ---------- Camera ---------- */
@@ -333,7 +337,9 @@ const Booth = forwardRef(function Booth(_, ref) {
           ),
         );
       } else {
+        killBoothMotion();
         site.show('camoff');
+        enterCamOff(camoffScreenRef.current);
       }
       return;
     }
@@ -343,7 +349,9 @@ const Booth = forwardRef(function Booth(_, ref) {
       if (streamRef.current === s && inCam()) {
         stopCamera();
         flushSync(() => setOffText('The camera stopped. Try again to keep going.'));
+        killBoothMotion();
         site.show('camoff');
+        enterCamOff(camoffScreenRef.current);
       }
     });
     const video = videoRef.current;
@@ -360,7 +368,9 @@ const Booth = forwardRef(function Booth(_, ref) {
     lostRef.current = 0;
     lastTimeRef.current = -1;
     live();
+    killBoothMotion();
     site.show('cam');
+    enterCam(camRef.current);
     requestAnimationFrame(loop);
   };
 
@@ -377,6 +387,7 @@ const Booth = forwardRef(function Booth(_, ref) {
     return () => {
       document.removeEventListener('visibilitychange', onVis);
       window.removeEventListener('pagehide', onHide);
+      killBoothMotion();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -387,22 +398,9 @@ const Booth = forwardRef(function Booth(_, ref) {
     if (stateRef.current !== 'live' || !video || video.readyState < 2) return;
     const me = turnIdRef.current;
     setCameraState('count');
+    enterCount(camRef.current);
     for (const n of [3, 2, 1]) {
-      const node = countRef.current;
-      if (node) {
-        drop(node);
-        node.textContent = String(n);
-        free(
-          move(
-            node,
-            [
-              { transform: 'scale(.4)', opacity: 0 },
-              { transform: 'none', opacity: 1 },
-            ],
-            BOUNCY,
-          ),
-        );
-      }
+      countPop(camRef.current, countRef.current, n);
       await new Promise(r => setTimeout(r, 1000));
       if (me !== turnIdRef.current || !inCam()) return;
     }
@@ -432,17 +430,7 @@ const Booth = forwardRef(function Booth(_, ref) {
       );
     }
     setCameraState('check');
-    free(
-      move(
-        checkBoxRef.current,
-        [
-          { opacity: 0, transform: 'translateY(24px)' },
-          { opacity: 1, transform: 'none' },
-        ],
-        SMOOTH,
-        160,
-      ),
-    );
+    enterCheck(camRef.current);
   };
 
   const keepPhoto = () => {
@@ -456,6 +444,7 @@ const Booth = forwardRef(function Booth(_, ref) {
     }
     atRef.current++;
     live();
+    liveIn(camRef.current);
     drop(pillRef.current);
     free(
       move(
@@ -467,7 +456,9 @@ const Booth = forwardRef(function Booth(_, ref) {
   };
 
   const retakePhoto = () => {
-    if (stateRef.current === 'check') live();
+    if (stateRef.current !== 'check') return;
+    live();
+    liveIn(camRef.current);
   };
 
   /* ---------- Stickers & strip ---------- */
@@ -668,7 +659,9 @@ const Booth = forwardRef(function Booth(_, ref) {
     if (canvas) drawStrip(canvas, f, shotsRef.current, 3);
     setChosen(null);
     forceStickers();
+    killBoothMotion();
     site.show('strip');
+    enterStrip(stripScreenRef.current);
   };
 
   const retakeSlot = k => {
@@ -682,7 +675,18 @@ const Booth = forwardRef(function Booth(_, ref) {
   };
 
   /* ---------- Save ---------- */
+  // The resting box of the sticker strip, even while its entrance is playing.
+  const stripBoxRect = () => {
+    if (site.activeName() !== 'strip') return null;
+    const sp = stripBoxRef.current?.parentElement?.getBoundingClientRect();
+    if (!sp || !sp.width || !sp.height) return null;
+    const h = sp.height;
+    const w = h * (228 / 680);
+    return { left: sp.left + (sp.width - w) / 2, top: sp.top, width: w, height: h };
+  };
+
   const result = async () => {
+    const from = stripBoxRect();
     fileRef.current = null;
     const c = renderFinalStrip(shotsRef.current, frameRef.current, stickersDataRef.current);
     const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.93));
@@ -700,19 +704,15 @@ const Booth = forwardRef(function Booth(_, ref) {
     }
     fileRef.current = new File([blob], 'our-photo-strip.jpg', { type: 'image/jpeg' });
     setSaveNote('');
+    killBoothMotion();
     site.show('save');
-    free(
-      move(
-        finalStripRef.current,
-        [
-          { transform: 'translateY(-60px) rotate(-3deg)', opacity: 0 },
-          { transform: 'none', opacity: 1 },
-        ],
-        [0.9, 0.72],
-        80,
-      ),
-    );
+    enterSave(saveScreenRef.current, { from });
   };
+
+  useEffect(() => {
+    if (!saveNote) return;
+    popNote(saveNoteRef.current);
+  }, [saveNote]);
 
   const saveIt = async () => {
     const file = fileRef.current;
@@ -740,6 +740,7 @@ const Booth = forwardRef(function Booth(_, ref) {
   /* ---------- Open the booth ---------- */
   const open = async button => {
     const label = button ? button.textContent : '';
+    const from = button?.getBoundingClientRect?.() || null;
     if (button) button.disabled = true;
     try {
       await loadArt();
@@ -762,7 +763,9 @@ const Booth = forwardRef(function Booth(_, ref) {
       result();
       return;
     }
+    killBoothMotion();
     site.show('booth');
+    enterChooser(boothScreenRef.current, { from });
   };
 
   const startFresh = () => {
@@ -775,14 +778,17 @@ const Booth = forwardRef(function Booth(_, ref) {
     startCamera(startCamRef.current);
   };
 
-  const again4 = () => {
+  const again4 = button => {
+    const from = button?.getBoundingClientRect?.() || null;
     shotsRef.current = [];
     stickersDataRef.current = [];
     atRef.current = 0;
     onlyRef.current = false;
     setChosen(null);
     forceStickers();
+    killBoothMotion();
     site.show('booth');
+    enterChooser(boothScreenRef.current, { from });
   };
 
   useImperativeHandle(ref, () => ({
@@ -801,6 +807,7 @@ const Booth = forwardRef(function Booth(_, ref) {
     },
     onHome: () => {
       onlyRef.current = false;
+      killBoothMotion();
       stopCamera();
     },
   }));
@@ -810,7 +817,7 @@ const Booth = forwardRef(function Booth(_, ref) {
 
   return (
     <>
-      <section className="screen booth" id="booth" aria-label="Choose a frame" hidden>
+      <section className="screen booth" id="booth" aria-label="Choose a frame" hidden ref={boothScreenRef}>
         <div className="bg" />
         <h2>Choose a frame</h2>
         <div className="arch" ref={archRef} style={{ '--card': frame.card }}>
@@ -820,6 +827,7 @@ const Booth = forwardRef(function Booth(_, ref) {
             role="img"
             aria-label="Photo strip with sample photos"
           />
+          <i className="booth-glare" aria-hidden="true" />
         </div>
         <p className="pick-name" id="frameName" ref={frameNameRef} aria-live="polite">
           {frame.name}
@@ -832,7 +840,7 @@ const Booth = forwardRef(function Booth(_, ref) {
               data-id={it.id}
               aria-label={it.name}
               aria-pressed={frameId === it.id}
-              onClick={() => pickFrame(it)}
+              onClick={e => pickFrame(it, e.currentTarget)}
             >
               {artLoaded && art[it.icon] ? <img src={art[it.icon].src} alt="" draggable={false} /> : null}
             </button>
@@ -841,6 +849,7 @@ const Booth = forwardRef(function Booth(_, ref) {
         <button className="btn" id="startCam" ref={startCamRef} onClick={startFresh}>
           Start the camera
         </button>
+        <div className="booth-ambient" aria-hidden="true" />
       </section>
 
       <section className="screen booth" id="cam" aria-label="Camera" hidden ref={camRef}>
@@ -851,6 +860,8 @@ const Booth = forwardRef(function Booth(_, ref) {
         <div className="view">
           <video id="video" ref={videoRef} playsInline muted aria-hidden="true" />
           <canvas id="view" ref={viewRef} role="img" aria-label="Your camera" />
+          <i className="view-ring" aria-hidden="true" />
+          <i className="view-sweep" aria-hidden="true" />
           <div id="flash" ref={flashRef} />
         </div>
         <div className="panel only-live">
@@ -865,19 +876,14 @@ const Booth = forwardRef(function Booth(_, ref) {
                 data-id={id}
                 aria-label={name}
                 aria-pressed={look === id}
-                onClick={() => {
+                onClick={e => {
                   lookRef.current = id;
                   setLook(id);
-                  free(
-                    move(
-                      lookNameRef.current,
-                      [
-                        { opacity: 0, transform: 'translateY(8px)' },
-                        { opacity: 1, transform: 'none' },
-                      ],
-                      SMOOTH,
-                    ),
-                  );
+                  swapLook(camRef.current, {
+                    btn: e.currentTarget,
+                    name: lookNameRef.current,
+                    canvas: viewRef.current,
+                  });
                 }}
               >
                 {icon ? (
@@ -914,7 +920,7 @@ const Booth = forwardRef(function Booth(_, ref) {
         id="strip"
         aria-label="Add stickers"
         hidden
-        ref={stripRef}
+        ref={stripScreenRef}
         onPointerDown={e => {
           if (chosenRef.current && !e.target.closest('.stk, button')) selectSticker(null);
         }}
@@ -922,7 +928,7 @@ const Booth = forwardRef(function Booth(_, ref) {
         <div className="bg" />
         <h2>Add stickers</h2>
         <div className="strip-space">
-          <div className="strip-box">
+          <div className="strip-box" ref={stripBoxRef}>
             <canvas
               id="stripArt"
               ref={stripArtRef}
@@ -1007,29 +1013,32 @@ const Booth = forwardRef(function Booth(_, ref) {
         <button className="btn" id="stripDone" onClick={result}>
           Done
         </button>
+        <div className="booth-ambient" aria-hidden="true" />
       </section>
 
-      <section className="screen booth" id="save" aria-label="Your photo strip" hidden>
+      <section className="screen booth" id="save" aria-label="Your photo strip" hidden ref={saveScreenRef}>
         <div className="bg" />
         <h2>Your photo strip</h2>
         <div className="strip-space">
           <img id="finalStrip" ref={finalStripRef} alt="Your finished photo strip" />
+          <i className="strip-shine" aria-hidden="true" />
         </div>
-        <p className="save-note" id="saveNote" aria-live="polite">
+        <p className="save-note" id="saveNote" ref={saveNoteRef} aria-live="polite">
           {saveNote}
         </p>
         <StarButton className="btn" id="saveIt" onClick={saveIt}>
           Save to my phone
         </StarButton>
-        <button className="btn line" id="again4" onClick={again4}>
+        <button className="btn line" id="again4" onClick={e => again4(e.currentTarget)}>
           Retake all photos
         </button>
         <button className="link" id="editStrip" onClick={decorate}>
           Change the stickers
         </button>
+        <div className="booth-ambient" aria-hidden="true" />
       </section>
 
-      <section className="screen booth" id="camoff" aria-label="The camera is off" hidden>
+      <section className="screen booth" id="camoff" aria-label="The camera is off" hidden ref={camoffScreenRef}>
         <div className="bg" />
         <img className="off-bunny" src="assets/bunny-shy.webp" alt="" draggable={false} />
         <h2>The camera is off</h2>

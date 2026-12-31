@@ -1,5 +1,5 @@
-/* The envelopes. Their paper, linings and small list pictures are in
-   public/assets/env (flap-, front-, lining- and mini-<name>.webp).
+/* The envelopes. Their paper and linings are in public/assets/env
+   (flap-, front- and lining-<name>.webp), with the seals and bows beside them.
    clasp: what holds it shut. show: what appears behind it as it opens. */
 export const ENV = {
   why: {

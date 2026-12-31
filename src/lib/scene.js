@@ -49,13 +49,73 @@ const tieHtml = n =>
     .join('')}</b></span>`;
 
 /* A butterfly seen from the side. Its wings fold toward the line of its body. */
-function makeFly(size, left, top, flip, cls = '') {
+export function makeFly(size, left, top, flip, cls = '') {
   const f = el('div', 'fly ' + cls, `<div><div>${pic('butterfly')}</div></div>`);
   f.style.cssText = `width:calc(var(--u) * ${size});left:calc(var(--u) * ${left});top:calc(var(--u) * ${top})`;
   gsap.set(f, { scaleX: flip ? -1 : 1 });
   return f;
 }
-const wings = f => f.firstChild.firstChild;
+export const wings = f => f.firstChild.firstChild;
+
+/* The paper, flap, lining and clasp of an envelope, without the things that
+   live behind it. The opening scene and the stack both build from this, so the
+   small envelope on the stack is the same envelope she later opens. */
+export function makeShell(k, e, { letterText = '', tapLabel = '', tap = true } = {}) {
+  const env = el('div', 'env');
+  env.style.setProperty('--in', e.in);
+  env.style.setProperty('--l', e.l);
+  const back = el('div', 'back');
+  const letter = el('div', 'letter');
+  if (letterText) letter.textContent = letterText;
+  const shape = `style="--shape:url(${new URL(art('flap-' + k), document.baseURI)})"`;
+  env.append(back, letter);
+  env.insertAdjacentHTML('beforeend', `${pic('front-' + k, 'front')}<div class="cast" ${shape}></div><div class="t">${e.title}</div>`);
+  const tied = e.clasp === 'lace' || e.clasp === 'satin';
+  const flap = el(
+    'div',
+    'flap',
+    `<div class="outside">${pic('flap-' + k, 'paper-art')}<div class="shade" ${shape}></div>${tied ? '' : sealHtml(e.clasp)}</div><div class="inside">${pic('lining-' + k, 'paper-art')}<div class="shade" ${shape}></div></div>`,
+  );
+  env.append(flap);
+  let tie = null;
+  if (tied) {
+    env.insertAdjacentHTML('beforeend', tieHtml(e.clasp));
+    tie = env.lastElementChild;
+  }
+  let chip = null;
+  if (e.clasp === 'heart' || e.clasp === 'waxbow') {
+    env.insertAdjacentHTML('beforeend', sealHtml(e.clasp));
+    chip = env.lastElementChild;
+    chip.classList.add('chip');
+    chip.style.clipPath = crackClip(true);
+    flap
+      .querySelector('.seal')
+      .insertAdjacentHTML(
+        'beforeend',
+        `<svg class="crack" viewBox="0 0 100 100" aria-hidden="true"><path pathLength="1" d="M${CRACK.map(q => q.join(' ')).join('L')}"/></svg>`,
+      );
+  }
+  let tapEl = null;
+  if (tap) {
+    tapEl = el('button', 'tap');
+    tapEl.type = 'button';
+    if (tapLabel) tapEl.setAttribute('aria-label', tapLabel);
+    env.append(tapEl);
+  }
+  return {
+    env,
+    back,
+    letter,
+    flap,
+    tie,
+    chip,
+    seal: flap.querySelector('.seal'),
+    tap: tapEl,
+    cast: env.querySelector('.cast'),
+    outShade: flap.querySelector('.outside .shade'),
+    inShade: flap.querySelector('.inside .shade'),
+  };
+}
 
 const PEEK_SEAL =
   '<span class="seal" style="position:relative;display:block;left:0;translate:none;width:100%;top:0"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="' +

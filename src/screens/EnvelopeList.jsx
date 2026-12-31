@@ -1,37 +1,178 @@
-import { useLayoutEffect, useRef } from 'react';
+import { useCallback, useLayoutEffect, useRef, useState } from 'react';
+import { gsap } from 'gsap';
 import { useSite } from '../site.js';
 import { ENV, LETTER_KEYS } from '../lib/envelopes.js';
-import SpotlightCard from '../components/SpotlightCard.jsx';
+import { makeShell } from '../lib/scene.js';
+import { ghostOut, heroIn } from '../lib/stack.js';
 import GradientText from '../components/GradientText.jsx';
 import StarButton from '../components/StarButton.jsx';
-import { move, free } from '../lib/waapi.js';
+import { move, free, calm } from '../lib/waapi.js';
 
 const L = window.LETTERS;
 
-export default function EnvelopeList() {
-  const site = useSite();
-  const boxRef = useRef(null);
-  const { storyDone, boothReady, read } = site;
-  const listToken = site.listToken;
+/* One envelope in the stack. The top one is a real button; the ones tucked
+   underneath are hidden from the keyboard and only wiggle when tapped. */
+function StackEnv({ k, e, pos, top, locked, onOpen, onNudge }) {
+  const hostRef = useRef(null);
+  const cb = useRef(null);
+  cb.current = { top, locked, onOpen, onNudge };
 
   useLayoutEffect(() => {
-    if (!listToken || !storyDone) return;
-    const box = boxRef.current;
-    if (!box) return;
-    [...box.children].forEach((n, i) => {
+    const host = hostRef.current;
+    if (!host) return undefined;
+    host.textContent = '';
+    const shell = makeShell(k, e, {
+      tap: true,
+      tapLabel: top ? `Open the envelope: ${e.title}` : '',
+    });
+    host.append(shell.env);
+    if (!top) shell.tap.tabIndex = -1;
+    const onClick = () => {
+      const c = cb.current;
+      if (c.locked) return;
+      if (c.top) c.onOpen(k, shell.env);
+      else c.onNudge(host);
+    };
+    const tap = shell.tap;
+    tap.addEventListener('click', onClick);
+    return () => tap.removeEventListener('click', onClick);
+  }, [k, e, top]);
+
+  return (
+    <div
+      className={`layer${top ? ' is-top' : ''}${top && locked ? ' is-locked' : ''}`}
+      data-k={k}
+      style={{ '--p': pos, zIndex: 30 - pos }}
+      aria-hidden={top ? undefined : 'true'}
+    >
+      <div className="layer-in" ref={hostRef} />
+    </div>
+  );
+}
+
+export default function EnvelopeList() {
+  const site = useSite();
+  const stageRef = useRef(null);
+  const stackRef = useRef(null);
+  const tlRef = useRef(null);
+  const cueRef = useRef(null);
+  const [endedId, setEndedId] = useState(0);
+  const { storyDone, boothReady, read, listCue: cue } = site;
+  cueRef.current = cue;
+
+  const openLayer = useCallback(
+    (k, env) => {
+      site.openScene(k, env);
+    },
+    [site],
+  );
+
+  const nudge = useCallback(host => {
+    if (calm || !host) return;
+    gsap.killTweensOf(host, 'rotation');
+    gsap
+      .timeline({ defaults: { overwrite: 'auto' } })
+      .set(host, { transformOrigin: '50% 85%' })
+      .to(host, { rotation: -1.5, duration: 0.1, ease: 'sine.out' })
+      .to(host, { rotation: 1.25, duration: 0.12, ease: 'sine.inOut' })
+      .to(host, { rotation: -0.7, duration: 0.1, ease: 'sine.inOut' })
+      .to(host, { rotation: 0, duration: 0.14, ease: 'sine.inOut' });
+  }, []);
+
+  const allLetters = LETTER_KEYS.every(k => read[k]);
+  const keys = storyDone
+    ? [
+        ...LETTER_KEYS.filter(k => !read[k]),
+        ...(allLetters && !read.last && !cue.autoLast ? ['last'] : []),
+      ]
+    : [];
+
+  // A just-finished envelope is shown open above the stack while it closes
+  // and flies away; the next envelope waits underneath until it has gone.
+  const flight = !!cue.retire && endedId !== cue.id;
+  const holdFoot = flight && cue.retire === 'last';
+
+  useLayoutEffect(() => {
+    if (!cue.id) return undefined;
+    const stage = stageRef.current;
+    const stack = stackRef.current;
+    if (!stage || !stack) return undefined;
+
+    tlRef.current?.kill();
+    tlRef.current = null;
+    stage.querySelectorAll('.ghost, .hero, .hero-halo, .ghost-bit').forEach(n => n.remove());
+    stack.querySelectorAll('.layer-in').forEach(n => {
+      gsap.killTweensOf(n, 'rotation');
+      gsap.killTweensOf(n, 'y');
+      gsap.set(n, { clearProps: 'transform,opacity,scale,rotate,rotation,transformOrigin' });
+    });
+    gsap.set(stack, { clearProps: 'transform' });
+
+    if (!storyDone) return undefined;
+
+    if (cue.retire) {
+      const k = cue.retire;
+      const e = ENV[k];
+      if (!e) return undefined;
+      if (calm) {
+        setEndedId(cue.id);
+        if (cue.autoLast) {
+          queueMicrotask(() => {
+            if (site.activeName() === 'list' && cueRef.current.id === cue.id) site.openScene('last');
+          });
+        }
+        return undefined;
+      }
+      tlRef.current = ghostOut(stage, k, e, {
+        stack,
+        onDone: () => {
+          setEndedId(cue.id);
+          if (cue.autoLast && site.activeName() === 'list' && cueRef.current.id === cue.id) {
+            const res = heroIn(stage, {
+              canOpen: () => site.activeName() === 'list' && cueRef.current.id === cue.id,
+              onDone: env => {
+                if (site.activeName() === 'list' && cueRef.current.id === cue.id) site.openScene('last', env);
+              },
+            });
+            tlRef.current = res.tl;
+          }
+        },
+      });
+      return undefined;
+    }
+
+    if (cue.enter && stack.children.length) {
+      tlRef.current = gsap.fromTo(
+        stack.querySelectorAll('.layer-in'),
+        { y: 46, opacity: 0, scale: 0.96, transformOrigin: '50% 0' },
+        { y: 0, opacity: 1, scale: 1, duration: 0.75, ease: 'power3.out', stagger: 0.07 },
+      );
+    }
+    return undefined;
+  }, [cue, storyDone]);
+
+  useLayoutEffect(() => () => tlRef.current?.kill(), []);
+
+  // After the last envelope has flown off, the booth button and the
+  // "read again" link rise in together.
+  useLayoutEffect(() => {
+    if (cue.retire !== 'last' || endedId !== cue.id) return;
+    const foot = document.getElementById('listFoot');
+    if (!foot) return;
+    [...foot.querySelectorAll('.open-booth, #again')].forEach((n, i) => {
       free(
         move(
           n,
           [
-            { opacity: 0, transform: 'translateY(46px) scale(.96)' },
+            { opacity: 0, transform: 'translateY(20px)' },
             { opacity: 1, transform: 'none' },
           ],
-          [0.7, 0.8],
-          90 + i * 70,
+          [0.75, 1],
+          i * 110,
         ),
       );
     });
-  }, [listToken, storyDone]);
+  }, [endedId, cue.id, cue.retire, boothReady, read.last]);
 
   return (
     <section className="screen scroll" id="list" aria-label="Choose an envelope" hidden>
@@ -50,52 +191,43 @@ export default function EnvelopeList() {
             For <span id="herName">{L.herName}</span>
           </GradientText>
         </h1>
-        <div id="envs" ref={boxRef}>
-          {storyDone &&
-            LETTER_KEYS.map(k => {
-              const e = ENV[k];
-              return (
-                <button
-                  key={k}
-                  className="mini"
-                  data-k={k}
-                  onClick={ev => site.openScene(k, ev.currentTarget)}
-                >
-                  <img className="mini-art" src={`assets/env/mini-${k}.webp`} alt="" draggable={false} />
-                  <SpotlightCard
-                    className="mini-glow"
-                    theme="light"
-                    spotlightColor="#FFF7F0"
-                    intensity={0.4}
-                    spotlightSize={190}
-                    softness={0.85}
-                    borderGlow={0}
-                    flare={false}
-                  />
-                  <span className="t">{e.title}</span>
-                </button>
-              );
-            })}
+        <div className="stack-stage" id="stack" ref={stageRef} role="group" aria-label="Envelopes">
+          <div className="stack" ref={stackRef}>
+            {keys.map((k, i) => (
+              <StackEnv
+                key={k}
+                k={k}
+                e={ENV[k]}
+                pos={i}
+                top={i === 0}
+                locked={flight}
+                onOpen={openLayer}
+                onNudge={nudge}
+              />
+            ))}
+          </div>
         </div>
-        {storyDone && boothReady && (
-          <StarButton
-            className="btn"
-            wrapClassName="open-booth"
-            onClick={ev => site.openBooth(ev.currentTarget)}
-          >
-            Open the photobooth
-          </StarButton>
-        )}
-        {storyDone && (L.story || []).length > 0 && (
-          <button className="link" id="storyAgain" onClick={() => site.openStory()}>
-            Watch our story again
-          </button>
-        )}
-        {storyDone && read.last && (
-          <button className="link" id="again" onClick={() => site.openScene('last')}>
-            Read the last note again
-          </button>
-        )}
+        <div className="list-foot" id="listFoot">
+          {storyDone && boothReady && !holdFoot && (
+            <StarButton
+              className="btn"
+              wrapClassName="open-booth"
+              onClick={ev => site.openBooth(ev.currentTarget)}
+            >
+              Open the photobooth
+            </StarButton>
+          )}
+          {storyDone && (L.story || []).length > 0 && (
+            <button className="link" id="storyAgain" onClick={() => site.openStory()}>
+              Watch our story again
+            </button>
+          )}
+          {storyDone && read.last && !holdFoot && (
+            <button className="link" id="again" onClick={() => site.openScene('last')}>
+              Read the last note again
+            </button>
+          )}
+        </div>
       </div>
     </section>
   );

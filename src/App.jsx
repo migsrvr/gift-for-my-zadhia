@@ -29,9 +29,10 @@ export default function App() {
   readRef.current = read;
 
   const [visit, setVisit] = useState({ why: 0, drew: 0, feel: 0, shy: 0, last: 0 });
-  const [listToken, setListToken] = useState(0);
+  const [listCue, setListCue] = useState({ id: 0, retire: null, autoLast: false, enter: false });
 
   const nowRef = useRef('start');
+  const finishedRef = useRef(null); // the letter just finished, waiting to be carried away
   const runRef = useRef(0);
   const storyRef = useRef(null);
   const boothRef = useRef(null);
@@ -65,6 +66,7 @@ export default function App() {
     } catch {
       /* private mode */
     }
+    if (ENV[k]) finishedRef.current = k;
     setRead(next);
   }
 
@@ -179,8 +181,8 @@ export default function App() {
     boothRef.current?.open?.(button);
   }
 
-  function listIn() {
-    flushSync(() => setListToken(t => t + 1));
+  function listIn({ retire = null, autoLast = false, enter = false } = {}) {
+    flushSync(() => setListCue(c => ({ id: c.id + 1, retire, autoLast, enter })));
   }
 
   /* Yes on the start screen: the story comes first, unless it's already done. */
@@ -188,7 +190,7 @@ export default function App() {
     if (nowRef.current !== 'start') return;
     if (!storyDoneNow() && openStory()) return;
     show('list');
-    listIn();
+    listIn({ enter: true });
   }
 
   function leave() {
@@ -219,21 +221,24 @@ export default function App() {
     const now = nowRef.current;
     if (now === 'start' || now === 'list') return;
     runRef.current++;
-    if (lettersReadNow() && !readRef.current.last && now !== 'story') {
-      if (now === 'scene') {
-        show('list', { from: 0.94 });
-        return;
-      }
-      openScene('last');
-      return;
-    }
+    const fin = finishedRef.current && ENV[finishedRef.current] ? finishedRef.current : null;
+    finishedRef.current = null;
     const story = now === 'story';
     if (story && !storyDoneNow()) {
       show('start', { from: 0.94 });
       return;
     }
     show('list', { from: 0.94 });
-    if (story) listIn();
+    if (story) {
+      listIn({ enter: true });
+      return;
+    }
+    if (fin) {
+      const autoLast = fin !== 'last' && lettersReadNow() && !readRef.current.last;
+      listIn({ retire: fin, autoLast });
+      return;
+    }
+    listIn();
   }
 
   leaveRef.current = leave;
@@ -255,10 +260,6 @@ export default function App() {
   // Warm the artwork that arrives later in the flow.
   useLayoutEffect(() => {
     [
-      'env/mini-why',
-      'env/mini-drew',
-      'env/mini-feel',
-      'env/mini-shy',
       'bud',
       'petal',
       'bunny',
@@ -280,7 +281,7 @@ export default function App() {
     storyDone,
     lettersRead,
     boothReady: storyDone && lettersRead && !!read.last,
-    listToken,
+    listCue,
     mark,
     yes,
     leave,

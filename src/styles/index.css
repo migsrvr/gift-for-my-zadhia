@@ -122,19 +122,3 @@
   width: 100%;
 }
 
-/* React Bits' SpotlightCard paints a soft cream glow behind the envelope
-   art on the choose screen. Neutralize its card chrome so it is only a
-   light overlay. */
-.mini > .mini-glow {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  padding: 0;
-  border-radius: inherit;
-  background: transparent;
-  box-shadow: none;
-  pointer-events: none;
-}
-.mini > .t {
-  z-index: 2;
-}

@@ -42,9 +42,9 @@ The site remembers what has been read on each device. To start fresh, open the b
 
 1. **Start:** "Are u happy with me?" The No button slides away. Yes continues.
 2. **Our story so far:** the story pages, tapped through (arrow keys and space work too). It plays the first time. Reaching the last page is what unlocks the envelopes. If she leaves before the last page, nothing unlocks yet, and the next Yes takes her back to the story. The two meet pages are keepsake postcards (paper, then soft pink) with a blooming lily, a small stamp and the place in script. A real photo added later fills the same card.
-3. **Choose an envelope:** the four letters: Why I love you, What drew me to you, How you make me feel, The parts you're shy about. Each one opens out of its own envelope. A letter counts as read at its end: Why and Shy after scrolling to the bottom (or pressing Done), Drew after the last card is flipped, Feel after the last line. Here she can also "Watch our story again", and "Read the last note again" once she has seen it.
-4. **There's one more:** after all four letters are read, the next time she leaves a letter the site takes her to the surprise last note instead of the envelopes. The note types itself out; its sign-off and buttons appear when it finishes. It counts as read as its envelope opens, and from then on it stays available from the envelopes page.
-5. **Photobooth:** opens from the envelopes page (and from the last note) only after the story, all four letters and the last note are read. Five frames, six filters, retakes (a whole strip or one photo at a time), stickers, and saving the strip.
+3. **Choose an envelope:** the letters are stacked: Why I love you, What drew me to you, How you make me feel, The parts you're shy about, with one full tall envelope on top and the rest tucked below so every title shows. Only the top envelope opens; tapping a waiting one just wiggles it. When she finishes a letter and comes back, that envelope closes, slips its letter in, gets its seal back, and butterflies carry it up and away, then the next envelope slides up. A letter counts as read at its end: Why and Shy after scrolling to the bottom (or pressing Done), Drew after the last card is flipped, Feel after the last line. Here she can also "Watch our story again", and "Read the last note again" once she has seen it.
+4. **There's one more:** after all four letters are read, butterflies bring a fresh, larger last envelope in, it lands, and the "There's one more" scene opens by itself so she can tap the flower. Backing out before opening it leaves the last envelope waiting in the stack. The note types itself out; its sign-off and buttons appear when it finishes. It counts as read as its envelope opens, and from then on it stays available from the envelopes page (after it is read, returning from it carries its envelope away and the photobooth button and links rise in).
+5. **Photobooth:** opens from the envelopes page (and from the last note) only after the story, all four letters and the last note are read. Five frames, six filters, retakes (a whole strip or one photo at a time), stickers, and saving the strip. The screens move like keepsake paper: the chosen frame grows out of the button, looks and frames swap with a tilt and soft glare, the countdown pops with a ring, the sticker strip prints down, the finished strip carries over from the sticker screen and lands with a swing and a light sweep while butterflies and petals celebrate, and butterflies and petals drift softly behind the frame, sticker and save screens. The camera-off screen has the bunny hop in. All of it rests when reduced motion is on.
 
 All of this is remembered in the browser with the `read` key, so a refresh does not lock anything again.
 
@@ -60,9 +60,11 @@ All of this is remembered in the browser with the `read` key, so a refresh does 
 | `website/src/App.jsx` | Which screen is showing, the gating rules, close button and back button |
 | `website/src/screens/Start.jsx` | Start screen with Yes and No |
 | `website/src/screens/Story.jsx` | "Our story so far" |
-| `website/src/screens/EnvelopeList.jsx` | The envelopes page |
+| `website/src/screens/EnvelopeList.jsx` | The stacked envelopes page |
+| `website/src/lib/stack.js` | Envelope closing, butterflies carrying letters away and bringing the last envelope in |
 | `website/src/screens/Letters.jsx` | Why I love you, What drew me to you, How you make me feel, The parts you're shy about, and the last note |
 | `website/src/screens/Booth.jsx` | The photobooth screens and camera |
+| `website/src/lib/boothMotion.js` | Photobooth paper and butterfly motion (screens, hands-offs, ambient butterflies and petals) |
 | `website/src/booth/engine.js` | Photobooth drawing, frames, filters, capture and strip |
 | `website/src/lib/` | Shared motion, lily bloom, envelope opening, card flip growth and dates |
 | `website/src/components/` | Reusable pieces: lily, envelope parts and the React Bits effects (SplitText, BlurText, CountUp, SpotlightCard, StarBorder, ClickSpark, GradientText, TextType) |
