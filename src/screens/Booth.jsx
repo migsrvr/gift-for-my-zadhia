@@ -19,11 +19,9 @@ import {
   drawStrip,
   sample,
   renderFinalStrip,
-  cropOf,
-  poseFrom,
   paintFrame,
   capturePhoto,
-  loadFaceDetector,
+  loadFaceTracker,
   still,
   PX,
   PY,
@@ -225,9 +223,10 @@ const Booth = forwardRef(function Booth(_, ref) {
 
   const findFaces = () => {
     if (!findingRef.current) {
-      findingRef.current = loadFaceDetector().then(det => {
-        finderRef.current = det;
-        return det;
+      findingRef.current = loadFaceTracker().then(tracker => {
+        finderRef.current = tracker;
+        if (!tracker) findingRef.current = null;
+        return tracker;
       });
     }
   };
@@ -239,24 +238,25 @@ const Booth = forwardRef(function Booth(_, ref) {
     if (finder && ++tickRef.current % 2 === 0 && video.currentTime !== lastTimeRef.current) {
       lastTimeRef.current = video.currentTime;
       try {
-        const detections = finder
-          .detectForVideo(video, performance.now())
-          .detections.sort((a, b) => b.boundingBox.width - a.boundingBox.width);
-        const d = detections[0];
-        if (d) {
-          goalRef.current = poseFrom(d.keypoints, cropOf(video));
+        const found = finder.detect(video, performance.now());
+        if (found) {
+          goalRef.current = found;
           lostRef.current = 0;
         } else if (++lostRef.current > 25) {
           goalRef.current = { ...HOME };
         }
       } catch {
         finderRef.current = null;
+        findingRef.current = null;
         goalRef.current = { ...HOME };
       }
     }
     const face = faceRef.current;
     const goal = goalRef.current;
-    for (const i in face) face[i] += (goal[i] - face[i]) * 0.38;
+    for (const i in face) if (typeof face[i] === 'number') face[i] += (goal[i] - face[i]) * 0.38;
+    face.marks = goal.marks;
+    face.outline = goal.outline;
+    face.holes = goal.holes;
   };
 
   const loop = ms => {
@@ -367,6 +367,7 @@ const Booth = forwardRef(function Booth(_, ref) {
     goalRef.current = { ...HOME };
     lostRef.current = 0;
     lastTimeRef.current = -1;
+    tickRef.current = 0;
     live();
     killBoothMotion();
     site.show('cam');

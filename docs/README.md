@@ -84,7 +84,7 @@ The [Figma file](https://www.figma.com/design/5CWIr225qr1b76ccuJ5Phh) is the ori
 ## Good to know
 
 - Her photobooth pictures are never uploaded. Everything stays in her browser on her device.
-- The fonts are bundled with the site (Quintessential for titles and buttons, Lora for reading, Quicksand for small labels), so the lettering works offline and no font request goes to Google. The face tracking loads from the internet; without it, the lily crown and bunny ears stay in the middle.
+- The fonts are bundled with the site (Quintessential for titles and buttons, Lora for reading, Quicksand for small labels), so the lettering works offline and no font request goes to Google. Face tracking loads MediaPipe Face Landmarker from the internet and falls back to the lighter BlazeFace detector if that model cannot load; without either, the filters still draw with the face in the middle. The filters share one soft finish (light skin softening and glow, gentle color grading, vignette and grain, no blush and no face reshaping), and gentle expression reactions rest when reduced motion is on.
 - On a phone, the camera only works when the site is online with `https`.
 - Her photo is inside `website/public/booth-art.js` as the sample in the frames, and the letters are inside `website/letters.js` and the built `website/dist`. Keep all of them private. Publish only `website/dist`, never `DETAILS.md`, `docs` or the rest of the source folder.
 

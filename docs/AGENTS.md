@@ -75,4 +75,4 @@ Don't change these unless they ask.
 
 - `DETAILS.md`, the letters and the photos are private. Don't put them in web searches, public repositories, pastebins or outside services.
 - Don't put the site online without asking. It needs https and a real password. Publish only the built `website/dist` folder, never `DETAILS.md`, `docs` or the source folder. `dist` still holds the letters and the sample photo, so keep it private too.
-- Nothing in the site may upload photos or other personal data. Photobooth pictures stay in the browser. Fonts are bundled with the site; the only outside load is the MediaPipe face tracking script.
+- Nothing in the site may upload photos or other personal data. Photobooth pictures stay in the browser. Fonts are bundled with the site; the only outside loads are the MediaPipe face tracking script and its models.
