@@ -73,29 +73,16 @@
   display: inline-flex;
 }
 
-/* Last note: the typed line sits over an invisible full copy so the page
-   reserves its final height, and the sign-off waits for typing to finish. */
+/* Last note: the message fades in as one block, then the sign-off and
+   buttons follow. */
 .last-msg-box {
-  display: grid;
   width: 100%;
   margin: calc(var(--u) * 24) 0 calc(var(--u) * 26);
 }
-.last-msg-box > * {
-  grid-area: 1 / 1;
-}
-.last-msg-ghost {
-  visibility: hidden;
-  pointer-events: none;
-}
-.last-msg-type {
+.last-msg {
   display: block;
   width: 100%;
-  align-self: start;
   text-align: center;
-}
-.last-caret {
-  color: var(--rasp);
-  opacity: .55;
 }
 .last-rest {
   display: flex;

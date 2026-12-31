@@ -142,10 +142,10 @@ export function grow(k, r) {
           move(
             msg,
             [
-              { opacity: 0, transform: 'translateY(24px)' },
+              { opacity: 0, transform: 'translateY(16px)' },
               { opacity: 1, transform: 'none' },
             ],
-            [0.8, 1],
+            SMOOTH,
             900,
           ),
         ),

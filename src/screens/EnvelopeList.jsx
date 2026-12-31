@@ -12,10 +12,10 @@ const L = window.LETTERS;
 
 /* One envelope in the stack. The top one is a real button; the ones tucked
    underneath are hidden from the keyboard and only wiggle when tapped. */
-function StackEnv({ k, e, pos, top, locked, onOpen, onNudge }) {
+function StackEnv({ k, e, pos, top, openable, locked, onOpen, onNudge }) {
   const hostRef = useRef(null);
   const cb = useRef(null);
-  cb.current = { top, locked, onOpen, onNudge };
+  cb.current = { openable, locked, onOpen, onNudge };
 
   useLayoutEffect(() => {
     const host = hostRef.current;
@@ -23,27 +23,27 @@ function StackEnv({ k, e, pos, top, locked, onOpen, onNudge }) {
     host.textContent = '';
     const shell = makeShell(k, e, {
       tap: true,
-      tapLabel: top ? `Open the envelope: ${e.title}` : '',
+      tapLabel: openable ? `Open the envelope: ${e.title}` : '',
     });
     host.append(shell.env);
-    if (!top) shell.tap.tabIndex = -1;
+    if (!openable) shell.tap.tabIndex = -1;
     const onClick = () => {
       const c = cb.current;
       if (c.locked) return;
-      if (c.top) c.onOpen(k, shell.env);
+      if (c.openable) c.onOpen(k, shell.env);
       else c.onNudge(host);
     };
     const tap = shell.tap;
     tap.addEventListener('click', onClick);
     return () => tap.removeEventListener('click', onClick);
-  }, [k, e, top]);
+  }, [k, e, openable]);
 
   return (
     <div
-      className={`layer${top ? ' is-top' : ''}${top && locked ? ' is-locked' : ''}`}
+      className={`layer${top ? ' is-top' : ''}${openable ? ' is-openable' : ''}${top && locked ? ' is-locked' : ''}`}
       data-k={k}
       style={{ '--p': pos, zIndex: 30 - pos }}
-      aria-hidden={top ? undefined : 'true'}
+      aria-hidden={openable ? undefined : 'true'}
     >
       <div className="layer-in" ref={hostRef} />
     </div>
@@ -80,11 +80,16 @@ export default function EnvelopeList() {
   }, []);
 
   const allLetters = LETTER_KEYS.every(k => read[k]);
+  const allRead = allLetters && !!read.last;
+  // Once everything is read, bring the whole stack back so every envelope
+  // (including the last note) can be opened again.
   const keys = storyDone
-    ? [
-        ...LETTER_KEYS.filter(k => !read[k]),
-        ...(allLetters && !read.last && !cue.autoLast ? ['last'] : []),
-      ]
+    ? allRead
+      ? [...LETTER_KEYS, 'last']
+      : [
+          ...LETTER_KEYS.filter(k => !read[k]),
+          ...(allLetters && !read.last && !cue.autoLast ? ['last'] : []),
+        ]
     : [];
 
   // A just-finished envelope is shown open above the stack while it closes
@@ -191,7 +196,13 @@ export default function EnvelopeList() {
             For <span id="herName">{L.herName}</span>
           </GradientText>
         </h1>
-        <div className="stack-stage" id="stack" ref={stageRef} role="group" aria-label="Envelopes">
+        <div
+          className={`stack-stage${allRead ? ' is-all' : ''}`}
+          id="stack"
+          ref={stageRef}
+          role="group"
+          aria-label="Envelopes"
+        >
           <div className="stack" ref={stackRef}>
             {keys.map((k, i) => (
               <StackEnv
@@ -200,6 +211,7 @@ export default function EnvelopeList() {
                 e={ENV[k]}
                 pos={i}
                 top={i === 0}
+                openable={allRead || i === 0}
                 locked={flight}
                 onOpen={openLayer}
                 onNudge={nudge}
